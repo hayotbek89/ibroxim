@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+#
+# Simplified Gradle wrapper start script (Unix).
+#
+set -eu
+
+APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+
+if [ -z "${JAVA_HOME:-}" ]; then
+  JAVA_CMD=java
+else
+  JAVA_CMD="$JAVA_HOME/bin/java"
+fi
+
+WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+  echo "Missing $WRAPPER_JAR"
+  echo "Open this project in Android Studio; it will generate/download the wrapper jar if needed."
+  exit 1
+fi
+
+exec "$JAVA_CMD" -classpath "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"

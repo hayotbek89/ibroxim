@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bosch Live Measure</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f5f7fa; }
+      .bar { padding: 10px 12px; background: #1a1f36; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+      .bar button { background: #1976d2; border: 0; color: #fff; padding: 8px 10px; border-radius: 8px; }
+      .wrap { padding: 12px; display: grid; gap: 12px; grid-template-columns: 1fr; }
+      .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+      #roomImg { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #eef2f7; }
+      #canvas { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #e3e6ee; background: #fff; }
+      .val { font-size: 28px; font-weight: 700; color: #1a1f36; }
+      .hint { color: #667; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div>Live Measurement</div>
+      <button onclick="AndroidBridge.requestConnect()">Connect</button>
+    </div>
+
+    <div class="wrap">
+      <div class="card">
+        <div class="val" id="mm">-- mm</div>
+        <div class="hint">Each incoming Bosch measurement updates this instantly.</div>
+      </div>
+
+      <div class="card">
+        <div class="hint" style="margin-bottom:8px;">Room photo</div>
+        <img id="roomImg" alt="Room" />
+      </div>
+
+      <div class="card">
+        <div class="hint" style="margin-bottom:8px;">2D preview (example)</div>
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.floor(rect.width * devicePixelRatio);
+        canvas.height = Math.floor(rect.height * devicePixelRatio);
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+        drawLine(lastMm || 0);
+      }
+      window.addEventListener('resize', resize);
+      setTimeout(resize, 0);
+
+      let lastMm = null;
+
+      function drawLine(mm) {
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#1976d2';
+        ctx.beginPath();
+        ctx.moveTo(20, h / 2);
+        const len = Math.max(20, Math.min(w - 40, (mm / 5000) * (w - 40)));
+        ctx.lineTo(20 + len, h / 2);
+        ctx.stroke();
+        ctx.fillStyle = '#1a1f36';
+        ctx.font = '600 16px system-ui';
+        ctx.fillText(mm + ' mm', 20, (h / 2) - 12);
+      }
+
+      // Called from Android (evaluateJavascript)
+      window.updateMeasure = function(valueMm) {
+        lastMm = valueMm;
+        document.getElementById('mm').textContent = valueMm + ' mm';
+        drawLine(valueMm);
+      }
+
+      // Called from Android (evaluateJavascript)
+      window.setRoomImage = function(dataUrlOrPath) {
+        document.getElementById('roomImg').src = dataUrlOrPath;
+      }
+    </script>
+  </body>
+</html>
+

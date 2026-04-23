@@ -1,0 +1,20 @@
+<!--
+  iOS Info.plist uchun qo'shiladigan kalitlar. `flutter create .` dan keyin
+  ios/Runner/Info.plist fayliga shu kalitlarni qo'shing.
+
+  iOS-da Classic RFCOMM/SPP **umuman mavjud emas** — faqat MFi sertifikatli
+  qurilmalar. Shu sababli iOS-da faqat BLE ishlaydi.
+-->
+<dict>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Bosch lazer qurilmasiga ulanib real-time o'lchovlarni olish uchun Bluetooth kerak.</string>
+
+  <key>NSBluetoothPeripheralUsageDescription</key>
+  <string>Bosch lazer qurilmasi bilan aloqa qilish uchun Bluetooth kerak.</string>
+
+  <key>NSCameraUsageDescription</key>
+  <string>Xona rasmini olish uchun kamera kerak.</string>
+
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>Bluetooth scan (eski iOS versiyalari) uchun joylashuvga ruxsat kerak.</string>
+</dict>

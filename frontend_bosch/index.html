@@ -1,0 +1,3713 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bittada - Zamer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .top-nav {
+            background-color: #1a1f36;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .top-nav-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 70px;
+            height: calc(100vh - 60px);
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 25px;
+            z-index: 100;
+        }
+
+        .sidebar-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-icon:hover {
+            background-color: #f0f0f0;
+        }
+
+        .sidebar-icon.active {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 70px;
+            margin-top: 60px;
+            padding: 20px;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* Header Section */
+        .header-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #1976d2;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .header-left h2 {
+            font-size: 24px;
+            color: #1a1f36;
+            margin-bottom: 5px;
+        }
+
+        .header-left .order-number {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: #e8f5e9;
+            color: #4CAF50;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1f36;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 30%;
+            height: 100%;
+            background-color: #1976d2;
+            border-radius: 3px;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-cancel {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-finish {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        /* Department Cards */
+        .departments {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .dept-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .dept-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .dept-card.active {
+            border-color: #1976d2;
+            background-color: #e3f2fd;
+        }
+
+        .dept-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .dept-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .dept-count {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .dept-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .filter-input {
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+            min-width: 150px;
+        }
+
+        .btn-refresh {
+            padding: 12px 20px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-refresh:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Order Card */
+        .order-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            max-width: 600px;
+        }
+
+        .order-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-code {
+            background-color: #f5f5f5;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .icon-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #f44336;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .customer-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 15px;
+        }
+
+        .order-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            font-size: 13px;
+        }
+
+        .info-label {
+            color: #999;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Status Section */
+        .status-section {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-type {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .status-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 10px;
+        }
+
+        .status-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .status-user-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .status-user-name {
+            font-weight: 500;
+        }
+
+        .status-label {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-complete {
+            flex: 1;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-complete:hover {
+            opacity: 0.9;
+        }
+
+        .btn-stop {
+            padding: 12px 20px;
+            background-color: white;
+            color: #f44336;
+            border: 2px solid #f44336;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-stop:hover {
+            background-color: #ffebee;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .page-btn.active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #1976d2;
+            color: white;
+            font-size: 30px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* Settings Button */
+        .settings-btn {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #1976d2;
+            color: white;
+            padding: 10px;
+            border-radius: 8px 0 0 8px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            overflow-x: visible;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+            position: relative;
+            z-index: 1001;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .modal-btn:hover {
+            background-color: #e3f2fd;
+            border-color: #1976d2;
+            color: #1976d2;
+        }
+
+        /* Room Modal Styles */
+        .room-form {
+            margin-top: 20px;
+        }
+
+        .room-name-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .room-name-input:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        /* Measurement Mode Selector */
+        .measurement-mode {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background-color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .mode-btn.active {
+            border-color: #1976d2;
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .mode-btn.bosch-btn {
+            border-color: #1976d2;
+            border-width: 3px;
+            color: #1976d2;
+            background-color: #f0f7ff;
+            font-size: 15px;
+        }
+
+        .mode-btn.bosch-btn:hover {
+            background-color: #1976d2;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+
+        .mode-btn.bosch-btn.active {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        /* Bosch Status */
+        .bosch-status {
+            display: none;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .bosch-status.active {
+            display: block;
+        }
+
+        .bosch-status.searching {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .bosch-status.connected {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .bosch-status.measuring {
+            background-color: #cce5ff;
+            border-color: #007bff;
+            color: #004085;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background-color: white;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .tab.active {
+            color: #1976d2;
+            border-bottom-color: #1976d2;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Fields */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .form-input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Visualization Canvas */
+        .visualization-container {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f5f7fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .visualization-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        #roomCanvas {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: white;
+        }
+
+        /* Area Display */
+        .area-display {
+            padding: 15px;
+            background-color: #e8f5e9;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .area-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .area-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        /* Unified Image + 3D Measurement System */
+        .unified-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            grid-template-rows: 1fr 500px;
+            gap: 20px;
+            height: calc(100vh - 200px);
+            margin-top: 20px;
+        }
+
+        .unified-left-panel {
+            grid-row: 1 / 3;
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .unified-image-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .unified-3d-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        #unifiedImageCanvas {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: crosshair;
+            display: none;
+        }
+
+        #unifiedImageCanvas.active {
+            display: block;
+        }
+
+        #unifiedCanvas3D {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .unified-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .unified-live {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            animation: unifiedPulse 2s infinite;
+        }
+
+        @keyframes unifiedPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .upload-area {
+            border: 3px dashed #1976d2;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #f5f7fa;
+        }
+
+        .upload-area:hover {
+            background-color: #e3f2fd;
+            border-color: #0d47a1;
+        }
+        .upload-area.dragover {
+            background-color: #e3f2fd;
+            border-color: #1976d2;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        #imageCanvas {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: crosshair;
+            display: none;
+        }
+
+        #imageCanvas.active {
+            display: block;
+        }
+
+        .canvas-instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .instruction-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .instruction-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .measurement-list {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .measurement-item {
+            padding: 10px;
+            background-color: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #1976d2;
+            font-size: 14px;
+        }
+
+        .measurement-points {
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .measurement-value {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn-success {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .action-btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .action-btn-warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .simple-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            grid-template-rows: 1fr 450px;
+            gap: 20px;
+            height: calc(100vh - 200px);
+            margin-top: 20px;
+        }
+
+        .simple-left {
+            grid-row: 1 / 3;
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .simple-right-2d {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .simple-bottom-3d {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .simple-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .simple-live {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            animation: simplePulse 2s infinite;
+        }
+
+        @keyframes simplePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* Simple Buttons */
+        .simple-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .simple-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .simple-btn-connect {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .simple-btn-measure {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .simple-btn-3d {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .simple-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Simple Status */
+        .simple-status {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .simple-status.searching {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .simple-status.connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .simple-status.measuring {
+            background-color: #cce5ff;
+            color: #004085;
+            border: 2px solid #007bff;
+        }
+
+        /* Simple Inputs */
+        .simple-input-group {
+            margin-bottom: 15px;
+        }
+
+        .simple-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .simple-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .simple-input:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .simple-input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        /* Simple Canvas */
+        #simpleCanvas2D {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f5f7fa;
+        }
+
+        #simpleCanvas3D {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f5f7fa;
+        }
+
+        /* Simple Area Display */
+        .simple-area {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .simple-area-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .simple-area-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        /* Simple Save Button */
+        .simple-save {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: auto;
+        }
+
+        .simple-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        .btn-cancel-modal {
+            padding: 15px 25px;
+            background-color: white;
+            color: #666;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel-modal:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .departments {
+                flex-wrap: nowrap;
+            }
+
+            .filter-section {
+                flex-direction: column;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="top-nav-left">
+            <div class="menu-icon">☰</div>
+        </div>
+        <div class="top-nav-right">
+            <span class="top-nav-icon">🔄</span>
+            <span class="top-nav-icon">🏠</span>
+            <span class="top-nav-icon"></span>
+            <div class="user-avatar">B</div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-icon active" title="Bittada">B</div>
+        <div class="sidebar-icon" title="Telegram">✈️</div>
+        <div class="sidebar-icon" title="Help">❓</div>
+        <div class="sidebar-icon" title="Store">🛍️</div>
+        <div class="sidebar-icon" title="Home">🏠</div>
+        <div class="sidebar-icon" title="Settings">⚙️</div>
+        <div class="sidebar-icon" title="Terminal"></div>
+        <div class="sidebar-icon" title="VS Code">💙</div>
+        <div class="sidebar-icon" title="Design">🎨</div>
+        <div class="sidebar-icon" title="VS Code"></div>
+        <div class="sidebar-icon" title="Notes">📝</div>
+        <div class="sidebar-icon" title="Chat">💬</div>
+        <div class="sidebar-icon" title="USB"></div>
+        <div class="sidebar-icon" title="Recycle">♻️</div>
+        <div class="sidebar-icon" title="Settings">⚙️</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-top">
+                <div class="header-left">
+                    <h2>Zamer</h2>
+                    <div class="order-number">#1317</div>
+                    <div class="status-badge">✓ Yolg'iz</div>
+                </div>
+                <div class="header-center">
+                    <div class="timer" id="timer">02:17:31</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="price">100 UZS</div>
+                    <div class="header-buttons">
+                        <button class="btn btn-cancel" onclick="cancelOrder()">Bekor qilish</button>
+                        <button class="btn btn-finish" onclick="finishOrder()">Tugatish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Cards -->
+        <div class="departments">
+            <div class="dept-card active">
+                <div class="dept-icon"></div>
+                <div class="dept-name">Zamer</div>
+                <div class="dept-count">1 • 3s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">✏️</div>
+                <div class="dept-name">Bazis</div>
+                <div class="dept-count">6 • 8s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">🖥️</div>
+                <div class="dept-name">Rover Dizayner</div>
+                <div class="dept-count">0 • Bo'sh</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">👤</div>
+                <div class="dept-name">Konsultatsiya</div>
+                <div class="dept-count">10 • 10s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">💵</div>
+                <div class="dept-name">Kassa</div>
+                <div class="dept-count">17 • 85s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">🔔</div>
+                <div class="dept-name">Rover Operator</div>
+                <div class="dept-count">13 • 9s 45m</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">✂️</div>
+                <div class="dept-name">Arra</div>
+                <div class="dept-count">12 • 36s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon"></div>
+                <div class="dept-name">Kromka</div>
+                <div class="dept-count">1 • 3s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">🔩</div>
+                <div class="dept-name">Prisadka</div>
+                <div class="dept-count">20 • 60s</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">@</div>
+                <div class="dept-name">Ovalni kromka</div>
+                <div class="dept-count">0 • Bo'sh</div>
+            </div>
+            <div class="dept-card">
+                <div class="dept-icon">👥</div>
+                <div class="dept-name">Ombor</div>
+                <div class="dept-count">24 • Bo'sh</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <input type="text" class="search-input" placeholder="🔍 Qidiruv: ID, Mijoz, Telefon...">
+            <select class="filter-input">
+                <option>Faol buyurtmalar</option>
+                <option>Barcha buyurtmalar</option>
+                <option>Tugallangan</option>
+            </select>
+            <input type="date" class="filter-input" placeholder="mm/dd/yyyy">
+            <input type="date" class="filter-input" placeholder="mm/dd/yyyy">
+            <button class="btn-refresh" onclick="refreshData()">🔄</button>
+        </div>
+
+        <!-- Order Card -->
+        <div class="order-card" onclick="openActionModal()">
+            <div class="order-card-header">
+                <div class="order-code">4XW6M8</div>
+                <div class="order-actions">
+                    <button class="icon-btn" onclick="event.stopPropagation(); openUnifiedMeasure()" title="Rasm + 3D" style="background-color: #9C27B0; color: white; margin-right: 5px;">
+                        📸
+                    </button>
+                    <button class="icon-btn" onclick="event.stopPropagation(); callCustomer()">📞</button>
+                    <button class="icon-btn" onclick="event.stopPropagation(); showMessages()">
+                        💬
+                        <span class="badge">2</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="customer-name">Ibrohim 8003</div>
+
+            <div class="order-info">
+                <div class="info-item">
+                    <div class="info-label">Yaratuvchi:</div>
+                    <div class="info-value">Javoxir Toshmurodov</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ochilgan vaqt:</div>
+                    <div class="info-value">22/04/2026, 10:08:15</div>
+                </div>
+            </div>
+
+            <div class="status-section">
+                <div class="status-header">
+                    <div class="status-type">Bosqich:</div>
+                    <div class="status-time">10:08</div>
+                </div>
+                <div class="status-name">Zamer</div>
+                <div class="status-user">
+                    <div class="status-user-avatar">B</div>
+                    <span class="status-user-name">Javoxir Toshmurodov</span>
+                    <span class="status-label">Boshlagan</span>
+                </div>
+                <div class="status-buttons">
+                    <button class="btn-complete" onclick="event.stopPropagation(); completeTask()">✓ TUGATISH</button>
+                    <button class="btn-stop" onclick="event.stopPropagation(); stopTask()"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-btn">«</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">»</button>
+        </div>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="addNewOrder()">+</button>
+
+    <!-- Settings Button -->
+    <div class="settings-btn" onclick="openSettings()">⚙️</div>
+
+    <!-- Action Selection Modal -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal">
+            <div class="modal-header">Harakatni tanlang</div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="openRoomModal()">📐 Kiritish Zamer Bazis</button>
+                <button class="modal-btn" onclick="openFilesModal()">📁 Kiritish Fayllar</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel-modal" onclick="closeModal('actionModal')">Bekor qilish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Input Modal -->
+    <div class="modal-overlay" id="roomModal">
+        <div class="modal">
+            <div class="modal-header">Xona ma'lumotlarini kiriting</div>
+            
+            <div class="room-form">
+                <!-- Room Name -->
+                <input type="text" class="room-name-input" placeholder="Xona nomi (masalan: Yotoqxona)" id="roomName">
+
+                <!-- Measurement Mode Selector -->
+                <div class="measurement-mode">
+                    <button class="mode-btn active" id="manualModeBtn" onclick="setMeasurementMode('manual')">
+                        ✋ Qo'lda
+                    </button>
+                    <button class="mode-btn bosch-btn" id="boschModeBtn" onclick="startBoschMeasurement()">
+                        🔵 Bosch orqali o'lchash
+                    </button>
+                </div>
+
+                <!-- Bosch Status -->
+                <div class="bosch-status" id="boschStatus">
+                    <span id="boschStatusText">Bosch qurilma qidirilmoqda...</span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('straight')">To'g'ri xona</button>
+                    <button class="tab" onclick="switchTab('angled')">Qiyshiq xona</button>
+                </div>
+
+                <!-- Straight Room Tab -->
+                <div class="tab-content active" id="straightTab">
+                    <div class="form-group">
+                        <label class="form-label">Uzunlik (mm)</label>
+                        <input type="number" class="form-input" id="straightLength" placeholder="Masalan: 4500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Kenglik (mm)</label>
+                        <input type="number" class="form-input" id="straightWidth" placeholder="Masalan: 3500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Balandlik (mm)</label>
+                        <input type="number" class="form-input" id="straightHeight" placeholder="Masalan: 2700">
+                    </div>
+                </div>
+
+                <!-- Angled Room Tab -->
+                <div class="tab-content" id="angledTab">
+                    <div class="form-group">
+                        <label class="form-label">AB masofa (mm)</label>
+                        <input type="number" class="form-input" id="angledAB" placeholder="Masalan: 4000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">BC masofa (mm)</label>
+                        <input type="number" class="form-input" id="angledBC" placeholder="Masalan: 3500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CD masofa (mm)</label>
+                        <input type="number" class="form-input" id="angledCD" placeholder="Masalan: 4200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">DA masofa (mm)</label>
+                        <input type="number" class="form-input" id="angledDA" placeholder="Masalan: 3800">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Burchak A (°)</label>
+                        <input type="number" class="form-input" id="angleA" placeholder="Masalan: 90" value="90">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Burchak B (°)</label>
+                        <input type="number" class="form-input" id="angleB" placeholder="Masalan: 90" value="90">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Burchak C (°)</label>
+                        <input type="number" class="form-input" id="angleC" placeholder="Masalan: 90" value="90">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Burchak D (°)</label>
+                        <input type="number" class="form-input" id="angleD" placeholder="Masalan: 90" value="90">
+                    </div>
+                </div>
+
+                <!-- Visualization Canvas -->
+                <div class="visualization-container">
+                    <div class="visualization-title">Xona vizualizatsiyasi</div>
+                    <canvas id="roomCanvas" width="400" height="300"></canvas>
+                </div>
+
+                <!-- Area Display -->
+                <div class="area-display" id="areaDisplay" style="display: none;">
+                    <div class="area-label">Umumiy maydon</div>
+                    <div class="area-value" id="areaValue">0 m²</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel-modal" onclick="closeModal('roomModal')">Bekor qilish</button>
+                <button class="btn-save" onclick="saveRoomData()">✓ Saqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Files Modal (placeholder) -->
+    <div class="modal-overlay" id="filesModal">
+        <div class="modal">
+            <div class="modal-header">Fayllarni yuklash</div>
+            <p style="text-align: center; color: #666; margin: 40px 0;">Fayl yuklash funksiyasi tez kunda qo'shiladi</p>
+            <div class="modal-footer">
+                <button class="btn-cancel-modal" onclick="closeModal('filesModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unified Image + 3D Measurement Modal -->
+    <div class="modal-overlay" id="unifiedMeasureModal">
+        <div class="modal" style="max-width: 1400px; width: 95%; padding: 20px;">
+            <div class="unified-title">
+                📸 Rasm orqali o'lchov + 3D (Live)
+                <span class="unified-live"></span>
+            </div>
+            
+            <div class="unified-layout">
+                <!-- Left Panel: Controls -->
+                <div class="unified-left-panel">
+                    <div style="font-size: 16px; font-weight: 600; color: #1a1f36;">🔧 Boshqaruv</div>
+                    
+                    <!-- Upload Image -->
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageInput').click()">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Rasm yuklash</div>
+                        <div class="upload-hint">Yoki rasmni tashlang</div>
+                    </div>
+                    <button class="action-btn action-btn-primary" onclick="loadDemoImage()" style="margin-top: 8px;">
+                        🎨 Demo rasm yuklash
+                    </button>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                    
+                    <!-- Bosch Connection -->
+                    <button class="action-btn action-btn-primary" id="btnConnectBosch" onclick="connectBoschImage()">
+                        🔵 Bosch ulash
+                    </button>
+                    
+                    <!-- Bosch Status -->
+                    <div class="simple-status" id="boschImageStatus" style="display: none;">
+                        <span id="boschImageStatusText">Kutilmoqda...</span>
+                    </div>
+                    
+                    <!-- Measurement Controls -->
+                    <div style="margin-top: 10px;">
+                        <button class="action-btn action-btn-success" id="btnStartMeasure" onclick="startImageMeasurement()" disabled>
+                            📏 O'lchovni boshlash
+                        </button>
+                        <button class="action-btn action-btn-warning" id="btnFinishMeasure" onclick="finishMeasurement()" disabled style="margin-top: 8px;">
+                            ✓ O'lchovni tugatish
+                        </button>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div style="margin-top: 10px;">
+                        <button class="action-btn action-btn-warning" onclick="undoLastPoint()" id="btnUndo" disabled>
+                            ↩ Orqaga
+                        </button>
+                        <button class="action-btn action-btn-danger" onclick="resetAll()" style="margin-top: 8px;">
+                            🔄 Tozalash
+                        </button>
+                    </div>
+                    
+                    <!-- Measurements List -->
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 14px; font-weight: 600; margin-bottom: 10px;">📊 O'lchovlar</div>
+                        <div class="measurement-list" id="measurementList">
+                            <div style="color: #999; text-align: center; padding: 20px;">
+                                O'lchovlar ko'rsatiladi
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Save Button -->
+                    <button class="simple-save" onclick="saveToBazisImage()" style="margin-top: auto;">
+                        ✓ Bazis ga saqlash
+                    </button>
+                </div>
+                
+                <!-- Center Top: Image Canvas -->
+                <div class="unified-image-container">
+                    <div class="unified-title">
+                        🖼️ Xona rasmi (nuqtalarni bosing)
+                        <span class="unified-live"></span>
+                    </div>
+                    <canvas id="unifiedImageCanvas"></canvas>
+                    <div class="canvas-instructions" id="canvasInstructions">
+                        <div class="instruction-title">📷 Rasm yuklang</div>
+                        <div class="instruction-text">Xona rasmini yuklang va burchaklarni belgilang</div>
+                    </div>
+                </div>
+                
+                <!-- Center Bottom: 3D View -->
+                <div class="unified-3d-container">
+                    <div class="unified-title">
+                        🎨 3D Xona (Aniq o'lchamlar)
+                        <span class="unified-live"></span>
+                    </div>
+                    <div id="unifiedCanvas3D"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Timer functionality
+        let seconds = 8251; // 02:17:31 in seconds
+        let timerInterval;
+
+        function updateTimer() {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            const formatted = 
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0') + ':' +
+                String(secs).padStart(2, '0');
+            
+            document.getElementById('timer').textContent = formatted;
+            seconds++;
+        }
+
+        // Start timer
+        timerInterval = setInterval(updateTimer, 1000);
+
+        // Department card click handler
+        document.querySelectorAll('.dept-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Button handlers
+        function cancelOrder() {
+            if (confirm('Buyurtmani bekor qilishni xohlaysizmi?')) {
+                alert('Buyurtma bekor qilindi');
+            }
+        }
+
+        function finishOrder() {
+            if (confirm('Buyurtmani tugatishni xohlaysizmi?')) {
+                alert('Buyurtma tugatildi');
+            }
+        }
+
+        function refreshData() {
+            alert('Ma\'lumotlar yangilanmoqda...');
+        }
+
+        function callCustomer() {
+            alert('Mijozga qo\'ng\'iroq qilinmoqda...');
+        }
+
+        function showMessages() {
+            alert('2 ta yangi xabar');
+        }
+
+        function completeTask() {
+            if (confirm('Vazifani tugatishni xohlaysizmi?')) {
+                alert('Vazifa tugatildi ✓');
+            }
+        }
+
+        function stopTask() {
+            if (confirm('Vazifani to\'xtatishni xohlaysizmi?')) {
+                alert('Vazifa to\'xtatildi');
+            }
+        }
+
+        function addNewOrder() {
+            alert('Yangi buyurtma qo\'shish oynasi ochiladi');
+        }
+
+        function openSettings() {
+            alert('Sozlamalar oynasi ochiladi');
+        }
+
+        // Sidebar icon click handler
+        document.querySelectorAll('.sidebar-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-icon').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // ============================================
+        // MODAL MANAGEMENT
+        // ============================================
+
+        function openActionModal() {
+            document.getElementById('actionModal').classList.add('active');
+        }
+
+        function openRoomModal() {
+            closeModal('actionModal');
+            document.getElementById('roomModal').classList.add('active');
+            initializeVisualization();
+        }
+
+        function openFilesModal() {
+            closeModal('actionModal');
+            document.getElementById('filesModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // ============================================
+        // MEASUREMENT MODE MANAGEMENT
+        // ============================================
+
+        let currentMode = 'manual'; // 'manual' or 'bosch'
+        let currentTab = 'straight'; // 'straight' or 'angled'
+
+        function setMeasurementMode(mode) {
+            currentMode = mode;
+            
+            // Update UI
+            document.getElementById('manualModeBtn').classList.toggle('active', mode === 'manual');
+            document.getElementById('boschModeBtn').classList.toggle('active', mode === 'bosch');
+            
+            // Hide Bosch status
+            document.getElementById('boschStatus').classList.remove('active');
+            
+            // Enable all inputs in manual mode
+            setInputsEnabled(true);
+            
+            // Recalculate if data exists
+            calculateArea();
+        }
+
+        function setInputsEnabled(enabled) {
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.disabled = !enabled;
+            });
+        }
+
+        // ============================================
+        // BOSCH MEASUREMENT SIMULATION
+        // ============================================
+
+        async function startBoschMeasurement() {
+            currentMode = 'bosch';
+            
+            // Update UI
+            document.getElementById('manualModeBtn').classList.remove('active');
+            document.getElementById('boschModeBtn').classList.add('active');
+            
+            const statusEl = document.getElementById('boschStatus');
+            const statusText = document.getElementById('boschStatusText');
+            
+            // Step 1: Searching
+            statusEl.classList.add('active', 'searching');
+            statusEl.classList.remove('connected', 'measuring');
+            statusText.textContent = 'Bosch qurilma qidirilmoqda...';
+            
+            await sleep(2000);
+            
+            // Step 2: Connected
+            statusEl.classList.remove('searching');
+            statusEl.classList.add('connected');
+            statusText.textContent = '✓ Ulandi';
+            
+            await sleep(1500);
+            
+            // Step 3: Measuring
+            statusEl.classList.remove('connected');
+            statusEl.classList.add('measuring');
+            statusText.textContent = 'O\'lchov olinmoqda...';
+            
+            // Disable manual editing
+            setInputsEnabled(false);
+            
+            await sleep(2000);
+            
+            // Step 4: Auto-fill data
+            receiveMeasurementData();
+            
+            // Update status
+            statusText.textContent = '✓ O\'lchov muvaffaqiyatli yakunlandi!';
+            
+            // Hide status after 3 seconds
+            setTimeout(() => {
+                statusEl.classList.remove('active');
+            }, 3000);
+        }
+
+        function receiveMeasurementData() {
+            // Simulate Bosch laser measurement data
+            // Future: Replace with actual Bosch SDK integration
+            
+            if (currentTab === 'straight') {
+                // Generate realistic random measurements for straight room
+                const length = Math.floor(Math.random() * 2000) + 3000; // 3000-5000 mm
+                const width = Math.floor(Math.random() * 1500) + 2500;  // 2500-4000 mm
+                const height = Math.floor(Math.random() * 500) + 2500;  // 2500-3000 mm
+                
+                document.getElementById('straightLength').value = length;
+                document.getElementById('straightWidth').value = width;
+                document.getElementById('straightHeight').value = height;
+            } else {
+                // Generate realistic random measurements for angled room
+                const ab = Math.floor(Math.random() * 2000) + 3000;
+                const bc = Math.floor(Math.random() * 1500) + 2500;
+                const cd = Math.floor(Math.random() * 2000) + 3000;
+                const da = Math.floor(Math.random() * 1500) + 2500;
+                
+                // Angles (realistic values close to 90°)
+                const angleA = Math.floor(Math.random() * 10) + 85; // 85-95°
+                const angleB = Math.floor(Math.random() * 10) + 85;
+                const angleC = Math.floor(Math.random() * 10) + 85;
+                const angleD = 360 - angleA - angleB - angleC; // Ensure sum is 360
+                
+                document.getElementById('angledAB').value = ab;
+                document.getElementById('angledBC').value = bc;
+                document.getElementById('angledCD').value = cd;
+                document.getElementById('angledDA').value = da;
+                document.getElementById('angleA').value = angleA;
+                document.getElementById('angleB').value = angleB;
+                document.getElementById('angleC').value = angleC;
+                document.getElementById('angleD').value = angleD;
+            }
+            
+            // Calculate and display area
+            calculateArea();
+            
+            // Draw visualization
+            drawRoomVisualization();
+        }
+
+        // Future-ready function for real Bosch device connection
+        async function connectBoschDevice() {
+            // TODO: Implement actual Bluetooth/WebBluetooth API connection
+            // This will be integrated when Bosch SDK is available
+            
+            try {
+                // Example: Web Bluetooth API
+                // const device = await navigator.bluetooth.requestDevice({
+                //     filters: [{ namePrefix: 'BOSCH' }],
+                //     optionalServices: ['measurement-service-uuid']
+                // });
+                // const server = await device.gatt.connect();
+                // return server;
+                
+                console.log('Bosch device connection ready for implementation');
+            } catch (error) {
+                console.error('Failed to connect to Bosch device:', error);
+            }
+        }
+
+        // ============================================
+        // TAB MANAGEMENT
+        // ============================================
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.getElementById('straightTab').classList.toggle('active', tab === 'straight');
+            document.getElementById('angledTab').classList.toggle('active', tab === 'angled');
+            
+            // Recalculate and redraw
+            calculateArea();
+            drawRoomVisualization();
+        }
+
+        // ============================================
+        // AREA CALCULATION
+        // ============================================
+
+        function calculateArea() {
+            let area = 0;
+            
+            if (currentTab === 'straight') {
+                const length = parseFloat(document.getElementById('straightLength').value) || 0;
+                const width = parseFloat(document.getElementById('straightWidth').value) || 0;
+                
+                // Area in m² (convert from mm)
+                area = (length * width) / 1000000;
+            } else {
+                // For angled room, use simplified calculation
+                const ab = parseFloat(document.getElementById('angledAB').value) || 0;
+                const bc = parseFloat(document.getElementById('angledBC').value) || 0;
+                const angleB = parseFloat(document.getElementById('angleB').value) || 90;
+                
+                // Simplified area calculation using two triangles
+                const angleRad = (angleB * Math.PI) / 180;
+                area = (ab * bc * Math.sin(angleRad)) / 1000000;
+            }
+            
+            // Display area
+            const areaDisplay = document.getElementById('areaDisplay');
+            const areaValue = document.getElementById('areaValue');
+            
+            if (area > 0) {
+                areaValue.textContent = area.toFixed(2) + ' m²';
+                areaDisplay.style.display = 'block';
+            } else {
+                areaDisplay.style.display = 'none';
+            }
+        }
+
+        // Add event listeners for input changes
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', () => {
+                calculateArea();
+                drawRoomVisualization();
+            });
+        });
+
+        // ============================================
+        // VISUALIZATION
+        // ============================================
+
+        function initializeVisualization() {
+            const canvas = document.getElementById('roomCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw placeholder
+            ctx.fillStyle = '#e0e0e0';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('O\'lchov ma\'lumotlari kiritilganda ko\'rsatiladi', canvas.width / 2, canvas.height / 2);
+        }
+
+        function drawRoomVisualization() {
+            const canvas = document.getElementById('roomCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Set background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+            
+            if (currentTab === 'straight') {
+                drawStraightRoom(ctx, canvas);
+            } else {
+                drawAngledRoom(ctx, canvas);
+            }
+        }
+
+        function drawStraightRoom(ctx, canvas) {
+            const length = parseFloat(document.getElementById('straightLength').value) || 0;
+            const width = parseFloat(document.getElementById('straightWidth').value) || 0;
+            
+            if (length === 0 || width === 0) {
+                ctx.fillStyle = '#999';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ma\'lumotlarni kiriting', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            // Calculate scale to fit canvas
+            const padding = 50;
+            const maxWidth = canvas.width - padding * 2;
+            const maxHeight = canvas.height - padding * 2;
+            
+            const scale = Math.min(maxWidth / length, maxHeight / width);
+            
+            const rectWidth = length * scale;
+            const rectHeight = width * scale;
+            
+            const x = (canvas.width - rectWidth) / 2;
+            const y = (canvas.height - rectHeight) / 2;
+            
+            // Draw room rectangle
+            ctx.fillStyle = '#e3f2fd';
+            ctx.strokeStyle = '#1976d2';
+            ctx.lineWidth = 3;
+            ctx.fillRect(x, y, rectWidth, rectHeight);
+            ctx.strokeRect(x, y, rectWidth, rectHeight);
+            
+            // Draw dimensions
+            ctx.fillStyle = '#1976d2';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            
+            // Length label (top)
+            ctx.fillText(length + ' mm', x + rectWidth / 2, y - 10);
+            
+            // Width label (right)
+            ctx.save();
+            ctx.translate(x + rectWidth + 30, y + rectHeight / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillText(width + ' mm', 0, 0);
+            ctx.restore();
+            
+            // Add corner markers
+            ctx.fillStyle = '#1976d2';
+            const markerSize = 5;
+            [[x, y], [x + rectWidth, y], [x, y + rectHeight], [x + rectWidth, y + rectHeight]].forEach(([cx, cy]) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, markerSize, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawAngledRoom(ctx, canvas) {
+            const ab = parseFloat(document.getElementById('angledAB').value) || 0;
+            const bc = parseFloat(document.getElementById('angledBC').value) || 0;
+            const cd = parseFloat(document.getElementById('angledCD').value) || 0;
+            const da = parseFloat(document.getElementById('angledDA').value) || 0;
+            
+            if (ab === 0 || bc === 0 || cd === 0 || da === 0) {
+                ctx.fillStyle = '#999';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ma\'lumotlarni kiriting', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            const angleA = parseFloat(document.getElementById('angleA').value) || 90;
+            const angleB = parseFloat(document.getElementById('angleB').value) || 90;
+            
+            // Calculate scale
+            const padding = 50;
+            const maxDim = Math.max(ab, bc, cd, da);
+            const scale = Math.min(
+                (canvas.width - padding * 2) / maxDim,
+                (canvas.height - padding * 2) / maxDim
+            );
+            
+            // Calculate vertices
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            const angleARad = (angleA * Math.PI) / 180;
+            const angleBRad = (angleB * Math.PI) / 180;
+            
+            // Point A (center)
+            const ax = centerX;
+            const ay = centerY;
+            
+            // Point B (right)
+            const bx = ax + ab * scale;
+            const by = ay;
+            
+            // Point C (based on angle B)
+            const cx = bx + bc * scale * Math.cos(Math.PI - angleBRad);
+            const cy = by - bc * scale * Math.sin(Math.PI - angleBRad);
+            
+            // Point D (based on angle A)
+            const dx = ax + da * scale * Math.cos(angleARad);
+            const dy = ay - da * scale * Math.sin(angleARad);
+            
+            // Draw polygon
+            ctx.fillStyle = '#fff3cd';
+            ctx.strokeStyle = '#ff9800';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(cx, cy);
+            ctx.lineTo(dx, dy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Draw vertices
+            ctx.fillStyle = '#ff9800';
+            const markerSize = 6;
+            [[ax, ay, 'A'], [bx, by, 'B'], [cx, cy, 'C'], [dx, dy, 'D']].forEach(([vx, vy, label]) => {
+                ctx.beginPath();
+                ctx.arc(vx, vy, markerSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Labels
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, vx, vy - 12);
+                ctx.fillStyle = '#ff9800';
+            });
+            
+            // Draw dimensions
+            ctx.fillStyle = '#ff9800';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            
+            // AB label
+            ctx.fillText('AB: ' + ab + ' mm', (ax + bx) / 2, (ay + by) / 2 - 10);
+            
+            // BC label
+            ctx.fillText('BC: ' + bc + ' mm', (bx + cx) / 2 + 15, (by + cy) / 2);
+        }
+
+        // ============================================
+        // SAVE FUNCTIONALITY
+        // ============================================
+
+        function saveRoomData() {
+            const roomName = document.getElementById('roomName').value;
+            
+            if (!roomName) {
+                alert('Iltimos, xona nomini kiriting!');
+                return;
+            }
+            
+            let data = {
+                roomName: roomName,
+                mode: currentMode,
+                type: currentTab
+            };
+            
+            if (currentTab === 'straight') {
+                data.length = document.getElementById('straightLength').value;
+                data.width = document.getElementById('straightWidth').value;
+                data.height = document.getElementById('straightHeight').value;
+            } else {
+                data.ab = document.getElementById('angledAB').value;
+                data.bc = document.getElementById('angledBC').value;
+                data.cd = document.getElementById('angledCD').value;
+                data.da = document.getElementById('angledDA').value;
+                data.angleA = document.getElementById('angleA').value;
+                data.angleB = document.getElementById('angleB').value;
+                data.angleC = document.getElementById('angleC').value;
+                data.angleD = document.getElementById('angleD').value;
+            }
+            
+            // Use existing structure - no backend change required
+            console.log('Saving room data:', data);
+            alert('✓ Xona ma\'lumotlari muvaffaqiyatli saqlandi!\n\nXona: ' + roomName + '\nRejim: ' + (currentMode === 'bosch' ? 'Bosch' : 'Qo\'lda'));
+            
+            closeModal('roomModal');
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        // ============================================
+        // UNIFIED IMAGE + 3D MEASUREMENT SYSTEM
+        // ============================================
+
+        let unifiedCanvas, unifiedCtx;
+        let uploadedImage = null;
+        let points = [];
+        let measurements = [];
+        let isMeasuringImage = false;
+        let boschConnectedImage = false;
+        let unifiedScene, unifiedCamera, unifiedRenderer, unifiedRoom, unifiedControls;
+        let pointLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        let roomWidth = 0; // meters
+        let roomHeight = 0; // meters
+        let roomDepth = 0; // meters
+
+        function openUnifiedMeasure() {
+            closeModal('actionModal');
+            document.getElementById('unifiedMeasureModal').classList.add('active');
+            initUnifiedCanvas();
+            initUnified3D();
+            
+            // Auto-load demo image
+            setTimeout(() => {
+                loadDemoImage();
+            }, 500);
+        }
+
+        function initUnifiedCanvas() {
+            unifiedCanvas = document.getElementById('unifiedImageCanvas');
+            unifiedCtx = unifiedCanvas.getContext('2d');
+            
+            const container = unifiedCanvas.parentElement;
+            unifiedCanvas.width = container.clientWidth - 40;
+            unifiedCanvas.height = container.clientHeight - 80;
+
+            if (!unifiedCanvas.dataset.boundClick) {
+                unifiedCanvas.dataset.boundClick = '1';
+                unifiedCanvas.addEventListener('click', handleCanvasClick);
+            }
+
+            const uploadArea = document.getElementById('uploadArea');
+            if (uploadArea && !uploadArea.dataset.bound) {
+                uploadArea.dataset.bound = '1';
+
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) setUnifiedImageFromFile(file);
+                });
+            }
+        }
+
+        function initUnified3D() {
+            const container = document.getElementById('unifiedCanvas3D');
+            container.innerHTML = '';
+            
+            unifiedScene = new THREE.Scene();
+            unifiedScene.background = new THREE.Color(0xf5f7fa);
+            
+            unifiedCamera = new THREE.PerspectiveCamera(75, container.clientWidth / 500, 0.1, 1000);
+            unifiedCamera.position.set(5, 4, 5);
+            
+            unifiedRenderer = new THREE.WebGLRenderer({ antialias: true });
+            unifiedRenderer.setSize(container.clientWidth, 500);
+            unifiedRenderer.shadowMap.enabled = true;
+            container.appendChild(unifiedRenderer.domElement);
+            
+            unifiedControls = new THREE.OrbitControls(unifiedCamera, unifiedRenderer.domElement);
+            unifiedControls.enableDamping = true;
+            unifiedControls.dampingFactor = 0.05;
+            unifiedControls.minDistance = 1;
+            unifiedControls.maxDistance = 50;
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            unifiedScene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            unifiedScene.add(directionalLight);
+            
+            const gridHelper = new THREE.GridHelper(20, 20, 0xcccccc, 0xe0e0e0);
+            unifiedScene.add(gridHelper);
+            
+            animateUnified3D();
+        }
+
+        function animateUnified3D() {
+            requestAnimationFrame(animateUnified3D);
+            if (unifiedControls) unifiedControls.update();
+            if (unifiedRenderer && unifiedScene && unifiedCamera) {
+                unifiedRenderer.render(unifiedScene, unifiedCamera);
+            }
+        }
+
+        function loadDemoImage() {
+            prepareUnifiedForNewImage();
+            uploadedImage = new Image();
+            uploadedImage.onload = function() {
+                drawImageOnCanvas();
+                document.getElementById('uploadArea').style.display = 'none';
+                document.getElementById('canvasInstructions').style.display = 'none';
+                unifiedCanvas.classList.add('active');
+                document.getElementById('btnStartMeasure').disabled = false;
+                
+                setTimeout(() => {
+                    addDemoPoints();
+                }, 1000);
+            };
+            uploadedImage.onerror = function() {
+                alert('Demo rasm yuklanmadi. `3d.png` fayli `index.html` yonida ekanini tekshiring.');
+            };
+            uploadedImage.src = '3d.png'; // Yangi demo rasm
+        }
+
+        function drawImageOnCanvas() {
+            if (!uploadedImage) return;
+            
+            const ctx = unifiedCtx;
+            ctx.clearRect(0, 0, unifiedCanvas.width, unifiedCanvas.height);
+            
+            const scale = Math.min(
+                unifiedCanvas.width / uploadedImage.width,
+                unifiedCanvas.height / uploadedImage.height
+            );
+            const x = (unifiedCanvas.width - uploadedImage.width * scale) / 2;
+            const y = (unifiedCanvas.height - uploadedImage.height * scale) / 2;
+            
+            ctx.drawImage(uploadedImage, x, y, uploadedImage.width * scale, uploadedImage.height * scale);
+            
+            if (points.length > 0) {
+                drawPointsAndLines();
+            }
+        }
+
+        function handleCanvasClick(event) {
+            if (!isMeasuringImage || !uploadedImage) return;
+            
+            const rect = unifiedCanvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const pointIndex = points.length;
+            if (pointIndex >= pointLabels.length) {
+                alert('Maksimum 8 ta nuqta!');
+                return;
+            }
+            
+            points.push({ x, y, label: pointLabels[pointIndex] });
+            
+            if (points.length >= 2) {
+                const prevPoint = points[points.length - 2];
+                const currentPoint = points[points.length - 1];
+                
+                const distance = Math.floor(Math.random() * 2000) + 2000;
+                
+                measurements.push({
+                    from: prevPoint.label,
+                    to: currentPoint.label,
+                    distance: distance,
+                    x1: prevPoint.x,
+                    y1: prevPoint.y,
+                    x2: currentPoint.x,
+                    y2: currentPoint.y
+                });
+                
+                updateMeasurementList();
+                updateUnified3D();
+            }
+            
+            drawImageOnCanvas();
+            drawPointsAndLines();
+            
+            document.getElementById('btnUndo').disabled = false;
+        }
+
+        function drawPointsAndLines() {
+            const ctx = unifiedCtx;
+            
+            measurements.forEach((measure) => {
+                ctx.strokeStyle = '#1976d2';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(measure.x1, measure.y1);
+                ctx.lineTo(measure.x2, measure.y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                const midX = (measure.x1 + measure.x2) / 2;
+                const midY = (measure.y1 + measure.y2) / 2;
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(midX - 35, midY - 12, 70, 24);
+                
+                ctx.fillStyle = '#1976d2';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(measure.distance + ' mm', midX, midY + 5);
+            });
+            
+            points.forEach(point => {
+                ctx.fillStyle = '#f44336';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y - 18, 12, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#f44336';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(point.label, point.x, point.y - 14);
+            });
+        }
+
+        function addDemoPoints() {
+            const canvas = unifiedCanvas;
+            
+            const padding = 80;
+            
+            const demoPoints = [
+                { x: padding, y: padding, label: 'A' },
+                { x: canvas.width - padding, y: padding, label: 'B' },
+                { x: canvas.width - padding, y: canvas.height - padding, label: 'C' },
+                { x: padding, y: canvas.height - padding, label: 'D' }
+            ];
+            
+            demoPoints.forEach((point) => {
+                points.push(point);
+            });
+            
+            // Real measurements from image: 4m width, 2m height
+            roomWidth = 4.0;   // 4000mm
+            roomHeight = 2.0;  // 2000mm
+            roomDepth = 2.7;   // Wall height
+            
+            measurements = [
+                { from: 'A', to: 'B', distance: 4000, x1: demoPoints[0].x, y1: demoPoints[0].y, x2: demoPoints[1].x, y2: demoPoints[1].y },
+                { from: 'B', to: 'C', distance: 2000, x1: demoPoints[1].x, y1: demoPoints[1].y, x2: demoPoints[2].x, y2: demoPoints[2].y },
+                { from: 'C', to: 'D', distance: 4000, x1: demoPoints[2].x, y1: demoPoints[2].y, x2: demoPoints[3].x, y2: demoPoints[3].y },
+                { from: 'D', to: 'A', distance: 2000, x1: demoPoints[3].x, y1: demoPoints[3].y, x2: demoPoints[0].x, y2: demoPoints[0].y }
+            ];
+            
+            updateMeasurementList();
+            drawImageOnCanvas();
+            updateUnified3D();
+            
+            document.getElementById('btnUndo').disabled = false;
+            document.getElementById('btnFinishMeasure').disabled = false;
+            
+            const status = document.getElementById('boschImageStatus');
+            const statusText = document.getElementById('boschImageStatusText');
+            status.style.display = 'block';
+            status.className = 'simple-status connected';
+            statusText.textContent = '✓ Demo tayyor! 4m × 2m × 2.7m';
+        }
+
+        function updateUnified3D() {
+            if (unifiedRoom) {
+                unifiedScene.remove(unifiedRoom);
+            }
+            
+            if (measurements.length === 0) return;
+            
+            unifiedRoom = new THREE.Group();
+            
+            // Get real dimensions from measurements
+            let maxWidth = 0;
+            let maxHeight = 0;
+            
+            measurements.forEach(m => {
+                const distance = m.distance / 1000; // mm to meters
+                if (m.from === 'A' && m.to === 'B') maxWidth = distance;
+                if (m.from === 'B' && m.to === 'C') maxHeight = distance;
+            });
+            
+            if (maxWidth === 0 || maxHeight === 0) {
+                maxWidth = roomWidth || 4;
+                maxHeight = roomHeight || 2;
+            }
+            
+            const wallHeight = roomDepth || 2.7;
+            
+            // Create floor using Shape + ExtrudeGeometry
+            const floorShape = new THREE.Shape();
+            floorShape.moveTo(-maxWidth / 2, -maxHeight / 2);
+            floorShape.lineTo(maxWidth / 2, -maxHeight / 2);
+            floorShape.lineTo(maxWidth / 2, maxHeight / 2);
+            floorShape.lineTo(-maxWidth / 2, maxHeight / 2);
+            floorShape.lineTo(-maxWidth / 2, -maxHeight / 2);
+            
+            const floorGeometry = new THREE.ExtrudeGeometry(floorShape, {
+                depth: 0.1,
+                bevelEnabled: false
+            });
+            const floorMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0xe8d5b7,
+                side: THREE.DoubleSide
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0;
+            floor.receiveShadow = true;
+            unifiedRoom.add(floor);
+            
+            // Create walls using Shape + ExtrudeGeometry for each wall
+            const wallMaterial = new THREE.MeshLambertMaterial({
+                color: 0x87ceeb,
+                transparent: true,
+                opacity: 0.4,
+                side: THREE.DoubleSide
+            });
+            
+            // Back wall
+            const backWallShape = new THREE.Shape();
+            backWallShape.moveTo(-maxWidth / 2, 0);
+            backWallShape.lineTo(maxWidth / 2, 0);
+            backWallShape.lineTo(maxWidth / 2, wallHeight);
+            backWallShape.lineTo(-maxWidth / 2, wallHeight);
+            backWallShape.lineTo(-maxWidth / 2, 0);
+            
+            const backWallGeometry = new THREE.ExtrudeGeometry(backWallShape, {
+                depth: 0.1,
+                bevelEnabled: false
+            });
+            const backWall = new THREE.Mesh(backWallGeometry, wallMaterial);
+            backWall.position.set(0, 0, -maxHeight / 2);
+            unifiedRoom.add(backWall);
+            
+            // Left wall
+            const leftWallShape = new THREE.Shape();
+            leftWallShape.moveTo(0, 0);
+            leftWallShape.lineTo(maxHeight, 0);
+            leftWallShape.lineTo(maxHeight, wallHeight);
+            leftWallShape.lineTo(0, wallHeight);
+            leftWallShape.lineTo(0, 0);
+            
+            const leftWallGeometry = new THREE.ExtrudeGeometry(leftWallShape, {
+                depth: 0.1,
+                bevelEnabled: false
+            });
+            const leftWall = new THREE.Mesh(leftWallGeometry, wallMaterial);
+            leftWall.position.set(-maxWidth / 2, 0, 0);
+            leftWall.rotation.y = Math.PI / 2;
+            unifiedRoom.add(leftWall);
+            
+            // Right wall
+            const rightWall = leftWall.clone();
+            rightWall.position.set(maxWidth / 2, 0, 0);
+            rightWall.rotation.y = -Math.PI / 2;
+            unifiedRoom.add(rightWall);
+            
+            // Front wall (partial - for viewing)
+            const frontWall = backWall.clone();
+            frontWall.position.set(0, 0, maxHeight / 2);
+            unifiedRoom.add(frontWall);
+            
+            // Add edges
+            const edgesGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(maxWidth, wallHeight, maxHeight));
+            const edgesMaterial = new THREE.LineBasicMaterial({ color: 0x1976d2, linewidth: 3 });
+            const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial);
+            edges.position.y = wallHeight / 2;
+            unifiedRoom.add(edges);
+            
+            unifiedScene.add(unifiedRoom);
+            
+            // Adjust camera
+            const maxDim = Math.max(maxWidth, maxHeight, wallHeight);
+            unifiedCamera.position.set(maxDim * 2.5, maxDim * 2, maxDim * 2.5);
+            unifiedCamera.lookAt(0, wallHeight / 2, 0);
+        }
+
+        function initImageCanvas() {
+            imageCanvas = document.getElementById('imageCanvas');
+            imageCtx = imageCanvas.getContext('2d');
+            
+            // Set canvas size
+            const container = imageCanvas.parentElement;
+            imageCanvas.width = container.clientWidth - 40;
+            imageCanvas.height = container.clientHeight - 80;
+            
+            // Add click handler
+            imageCanvas.addEventListener('click', handleCanvasClick);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImage = new Image();
+                uploadedImage.onload = function() {
+                    drawImageOnCanvas();
+                    document.getElementById('uploadArea').style.display = 'none';
+                    document.getElementById('canvasInstructions').style.display = 'none';
+                    imageCanvas.classList.add('active');
+                };
+                uploadedImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function drawImageOnCanvas() {
+            if (!uploadedImage) return;
+            
+            const canvas = imageCanvas;
+            const ctx = imageCtx;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw image scaled to fit
+            const scale = Math.min(canvas.width / uploadedImage.width, canvas.height / uploadedImage.height);
+            const x = (canvas.width - uploadedImage.width * scale) / 2;
+            const y = (canvas.height - uploadedImage.height * scale) / 2;
+            
+            ctx.drawImage(uploadedImage, x, y, uploadedImage.width * scale, uploadedImage.height * scale);
+            
+            // Redraw points and lines
+            redrawAllPoints();
+        }
+
+        function handleCanvasClick(event) {
+            if (!isMeasuringImage || !uploadedImage) return;
+            
+            const rect = imageCanvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // Add point
+            const pointIndex = points.length;
+            if (pointIndex >= pointLabels.length) {
+                alert('Maksimum 8 ta nuqta!');
+                return;
+            }
+            
+            points.push({ x, y, label: pointLabels[pointIndex] });
+            
+            // If we have at least 2 points, add measurement
+            if (points.length >= 2) {
+                const prevPoint = points[points.length - 2];
+                const currentPoint = points[points.length - 1];
+                
+                // Simulate Bosch measurement
+                const distance = Math.floor(Math.random() * 2000) + 2000; // 2000-4000mm
+                
+                measurements.push({
+                    from: prevPoint.label,
+                    to: currentPoint.label,
+                    distance: distance,
+                    x1: prevPoint.x,
+                    y1: prevPoint.y,
+                    x2: currentPoint.x,
+                    y2: currentPoint.y
+                });
+                
+                updateMeasurementList();
+                updateImage3D();
+            }
+            
+            // Redraw canvas
+            drawImageOnCanvas();
+            drawPointsAndLines();
+            
+            // Enable undo button
+            document.getElementById('btnUndo').disabled = false;
+        }
+
+        function drawPointsAndLines() {
+            const ctx = imageCtx;
+            
+            // Draw lines
+            measurements.forEach((measure, index) => {
+                ctx.strokeStyle = '#1976d2';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(measure.x1, measure.y1);
+                ctx.lineTo(measure.x2, measure.y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Draw distance label
+                const midX = (measure.x1 + measure.x2) / 2;
+                const midY = (measure.y1 + measure.y2) / 2;
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(midX - 35, midY - 12, 70, 24);
+                
+                ctx.fillStyle = '#1976d2';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(measure.distance + ' mm', midX, midY + 5);
+            });
+            
+            // Draw points
+            points.forEach(point => {
+                // Point circle
+                ctx.fillStyle = '#f44336';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Point border
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Label
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y - 18, 12, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#f44336';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(point.label, point.x, point.y - 14);
+            });
+        }
+
+        function redrawAllPoints() {
+            if (points.length > 0) {
+                drawPointsAndLines();
+            }
+        }
+
+        function updateMeasurementList() {
+            const list = document.getElementById('measurementList');
+            list.innerHTML = '';
+            
+            measurements.forEach((measure, index) => {
+                const item = document.createElement('div');
+                item.className = 'measurement-item';
+                item.innerHTML = `
+                    <span class="measurement-points">${measure.from} → ${measure.to}</span><br>
+                    <span class="measurement-value">${measure.distance} mm</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // 3D from Image Points
+        function initImage3D() {
+            const container = document.getElementById('imageCanvas3D');
+            container.innerHTML = '';
+            
+            imageScene = new THREE.Scene();
+            imageScene.background = new THREE.Color(0xf5f7fa);
+            
+            imageCamera = new THREE.PerspectiveCamera(75, container.clientWidth / 400, 0.1, 1000);
+            imageCamera.position.set(5, 4, 5);
+            
+            imageRenderer = new THREE.WebGLRenderer({ antialias: true });
+            imageRenderer.setSize(container.clientWidth, 400);
+            imageRenderer.shadowMap.enabled = true;
+            container.appendChild(imageRenderer.domElement);
+            
+            imageControls = new THREE.OrbitControls(imageCamera, imageRenderer.domElement);
+            imageControls.enableDamping = true;
+            imageControls.dampingFactor = 0.05;
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            imageScene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            imageScene.add(directionalLight);
+            
+            const gridHelper = new THREE.GridHelper(20, 20, 0xcccccc, 0xe0e0e0);
+            imageScene.add(gridHelper);
+            
+            animateImage3D();
+        }
+
+        function animateImage3D() {
+            requestAnimationFrame(animateImage3D);
+            if (imageControls) imageControls.update();
+            if (imageRenderer && imageScene && imageCamera) {
+                imageRenderer.render(imageScene, imageCamera);
+            }
+        }
+
+        function updateImage3D() {
+            if (imageRoom) {
+                imageScene.remove(imageRoom);
+            }
+            
+            if (measurements.length === 0) return;
+            
+            imageRoom = new THREE.Group();
+            
+            // Create rectangular room from measurements
+            // Find width and height from measurements
+            let maxWidth = 0;
+            let maxHeight = 0;
+            
+            measurements.forEach(m => {
+                const distance = m.distance / 1000; // Convert to meters
+                if (m.from === 'A' && m.to === 'B') maxWidth = distance;
+                if (m.from === 'B' && m.to === 'C') maxHeight = distance;
+            });
+            
+            if (maxWidth === 0 || maxHeight === 0) {
+                // Fallback: use average
+                const avgDistance = measurements.reduce((sum, m) => sum + m.distance, 0) / measurements.length / 1000;
+                maxWidth = avgDistance;
+                maxHeight = avgDistance;
+            }
+            
+            // Create floor
+            const floorGeometry = new THREE.PlaneGeometry(maxWidth, maxHeight);
+            const floorMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0xe8d5b7,
+                side: THREE.DoubleSide
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            imageRoom.add(floor);
+            
+            // Create walls
+            const wallHeight = 2.7;
+            const wallMaterial = new THREE.MeshLambertMaterial({
+                color: 0x87ceeb,
+                transparent: true,
+                opacity: 0.4,
+                side: THREE.DoubleSide
+            });
+            
+            // Back wall
+            const backWall = new THREE.Mesh(new THREE.PlaneGeometry(maxWidth, wallHeight), wallMaterial);
+            backWall.position.set(0, wallHeight / 2, -maxHeight / 2);
+            imageRoom.add(backWall);
+            
+            // Left wall
+            const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(maxHeight, wallHeight), wallMaterial);
+            leftWall.position.set(-maxWidth / 2, wallHeight / 2, 0);
+            leftWall.rotation.y = Math.PI / 2;
+            imageRoom.add(leftWall);
+            
+            // Right wall
+            const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(maxHeight, wallHeight), wallMaterial);
+            rightWall.position.set(maxWidth / 2, wallHeight / 2, 0);
+            rightWall.rotation.y = -Math.PI / 2;
+            imageRoom.add(rightWall);
+            
+            // Front wall (partial - for viewing)
+            const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(maxWidth, wallHeight), wallMaterial);
+            frontWall.position.set(0, wallHeight / 2, maxHeight / 2);
+            imageRoom.add(frontWall);
+            
+            // Add edges
+            const edgesGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(maxWidth, wallHeight, maxHeight));
+            const edgesMaterial = new THREE.LineBasicMaterial({ color: 0x1976d2, linewidth: 3 });
+            const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial);
+            edges.position.y = wallHeight / 2;
+            imageRoom.add(edges);
+            
+            // Add measurement lines
+            measurements.forEach(m => {
+                const fromPoint = points.find(p => p.label === m.from);
+                const toPoint = points.find(p => p.label === m.to);
+                
+                if (fromPoint && toPoint) {
+                    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3((fromPoint.x - imageCanvas.width/2) / 100, 0.05, (fromPoint.y - imageCanvas.height/2) / 100),
+                        new THREE.Vector3((toPoint.x - imageCanvas.width/2) / 100, 0.05, (toPoint.y - imageCanvas.height/2) / 100)
+                    ]);
+                    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 2 });
+                    const line = new THREE.Line(lineGeometry, lineMaterial);
+                    imageRoom.add(line);
+                }
+            });
+            
+            imageScene.add(imageRoom);
+            
+            // Adjust camera
+            const maxDim = Math.max(maxWidth, maxHeight, wallHeight);
+            imageCamera.position.set(maxDim * 2, maxDim * 1.5, maxDim * 2);
+            imageCamera.lookAt(0, wallHeight / 2, 0);
+        }
+
+        // ---- Unified (real) image upload helpers ----
+        function prepareUnifiedForNewImage() {
+            points = [];
+            measurements = [];
+            roomWidth = 0;
+            roomHeight = 0;
+            roomDepth = 0;
+
+            const status = document.getElementById('boschImageStatus');
+            if (status) status.style.display = 'none';
+
+            document.getElementById('btnUndo').disabled = true;
+            document.getElementById('btnFinishMeasure').disabled = true;
+            document.getElementById('btnStartMeasure').disabled = false;
+
+            updateMeasurementList();
+
+            if (unifiedRoom) {
+                unifiedScene.remove(unifiedRoom);
+                unifiedRoom = null;
+            }
+        }
+
+        function setUnifiedImageFromFile(file) {
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                alert('Iltimos, rasm faylini tanlang (PNG/JPG/WEBP).');
+                return;
+            }
+
+            if (!unifiedCanvas || !unifiedCtx) {
+                initUnifiedCanvas();
+            }
+
+            prepareUnifiedForNewImage();
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImage = new Image();
+                uploadedImage.onload = function() {
+                    drawImageOnCanvas();
+                    document.getElementById('uploadArea').style.display = 'none';
+                    document.getElementById('canvasInstructions').style.display = 'none';
+                    unifiedCanvas.classList.add('active');
+                    document.getElementById('btnStartMeasure').disabled = false;
+                };
+                uploadedImage.onerror = function() {
+                    alert('Rasm ochilmadi. Boshqa rasmni tanlab ko‘ring.');
+                };
+                uploadedImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUpload(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            setUnifiedImageFromFile(file);
+            event.target.value = '';
+        }
+
+        // Override legacy versions below with unified canvas logic
+        function drawImageOnCanvas() {
+            if (!uploadedImage || !unifiedCanvas || !unifiedCtx) return;
+
+            unifiedCtx.clearRect(0, 0, unifiedCanvas.width, unifiedCanvas.height);
+
+            const scale = Math.min(
+                unifiedCanvas.width / uploadedImage.width,
+                unifiedCanvas.height / uploadedImage.height
+            );
+            const x = (unifiedCanvas.width - uploadedImage.width * scale) / 2;
+            const y = (unifiedCanvas.height - uploadedImage.height * scale) / 2;
+
+            unifiedCtx.drawImage(uploadedImage, x, y, uploadedImage.width * scale, uploadedImage.height * scale);
+
+            if (points.length > 0) {
+                drawPointsAndLines();
+            }
+        }
+
+        function handleCanvasClick(event) {
+            if (!isMeasuringImage || !uploadedImage || !unifiedCanvas) return;
+
+            const rect = unifiedCanvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const pointIndex = points.length;
+            if (pointIndex >= pointLabels.length) {
+                alert('Maksimum 8 ta nuqta!');
+                return;
+            }
+
+            points.push({ x, y, label: pointLabels[pointIndex] });
+
+            if (points.length >= 2) {
+                const prevPoint = points[points.length - 2];
+                const currentPoint = points[points.length - 1];
+                const distance = Math.floor(Math.random() * 2000) + 2000;
+
+                measurements.push({
+                    from: prevPoint.label,
+                    to: currentPoint.label,
+                    distance: distance,
+                    x1: prevPoint.x,
+                    y1: prevPoint.y,
+                    x2: currentPoint.x,
+                    y2: currentPoint.y
+                });
+
+                updateMeasurementList();
+                updateUnified3D();
+            }
+
+            drawImageOnCanvas();
+            document.getElementById('btnUndo').disabled = points.length === 0;
+        }
+
+        function drawPointsAndLines() {
+            if (!unifiedCtx) return;
+
+            measurements.forEach((measure) => {
+                unifiedCtx.strokeStyle = '#1976d2';
+                unifiedCtx.lineWidth = 3;
+                unifiedCtx.setLineDash([5, 5]);
+                unifiedCtx.beginPath();
+                unifiedCtx.moveTo(measure.x1, measure.y1);
+                unifiedCtx.lineTo(measure.x2, measure.y2);
+                unifiedCtx.stroke();
+                unifiedCtx.setLineDash([]);
+
+                const midX = (measure.x1 + measure.x2) / 2;
+                const midY = (measure.y1 + measure.y2) / 2;
+
+                unifiedCtx.fillStyle = '#ffffff';
+                unifiedCtx.fillRect(midX - 35, midY - 12, 70, 24);
+
+                unifiedCtx.fillStyle = '#1976d2';
+                unifiedCtx.font = 'bold 14px Arial';
+                unifiedCtx.textAlign = 'center';
+                unifiedCtx.fillText(measure.distance + ' mm', midX, midY + 5);
+            });
+
+            points.forEach(point => {
+                unifiedCtx.fillStyle = '#f44336';
+                unifiedCtx.beginPath();
+                unifiedCtx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                unifiedCtx.fill();
+
+                unifiedCtx.strokeStyle = '#ffffff';
+                unifiedCtx.lineWidth = 2;
+                unifiedCtx.stroke();
+
+                unifiedCtx.fillStyle = '#ffffff';
+                unifiedCtx.beginPath();
+                unifiedCtx.arc(point.x, point.y - 18, 12, 0, Math.PI * 2);
+                unifiedCtx.fill();
+
+                unifiedCtx.fillStyle = '#f44336';
+                unifiedCtx.font = 'bold 12px Arial';
+                unifiedCtx.textAlign = 'center';
+                unifiedCtx.fillText(point.label, point.x, point.y - 14);
+            });
+        }
+
+        function updateMeasurementList() {
+            const list = document.getElementById('measurementList');
+            if (!list) return;
+
+            list.innerHTML = '';
+
+            if (!measurements || measurements.length === 0) {
+                list.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">O\'lchovlar ko\'rsatiladi</div>';
+                return;
+            }
+
+            measurements.forEach((measure) => {
+                const item = document.createElement('div');
+                item.className = 'measurement-item';
+                item.innerHTML = `
+                    <span class="measurement-points">${measure.from} → ${measure.to}</span><br>
+                    <span class="measurement-value">${measure.distance} mm</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Control Functions
+        function connectBoschImage() {
+            const btn = document.getElementById('btnConnectBosch');
+            const status = document.getElementById('boschImageStatus');
+            const statusText = document.getElementById('boschImageStatusText');
+            
+            btn.disabled = true;
+            status.style.display = 'block';
+            status.className = 'simple-status searching';
+            statusText.textContent = 'Bosch qidirilmoqda...';
+            
+            setTimeout(() => {
+                status.className = 'simple-status connected';
+                statusText.textContent = '✓ Bosch ulandi!';
+                boschConnectedImage = true;
+                btn.textContent = '✓ Ulangan';
+                document.getElementById('btnStartMeasure').disabled = !uploadedImage;
+            }, 2000);
+        }
+
+        function startImageMeasurement() {
+            if (!uploadedImage) {
+                alert('Iltimos, avval rasm yuklang!');
+                return;
+            }
+            
+            isMeasuringImage = true;
+            document.getElementById('btnStartMeasure').disabled = true;
+            document.getElementById('btnFinishMeasure').disabled = false;
+            
+            const status = document.getElementById('boschImageStatus');
+            const statusText = document.getElementById('boschImageStatusText');
+            status.className = 'simple-status measuring';
+            statusText.textContent = '📏 Nuqtalarni belgilang...';
+        }
+
+        function finishMeasurement() {
+            isMeasuringImage = false;
+            document.getElementById('btnStartMeasure').disabled = false;
+            document.getElementById('btnFinishMeasure').disabled = true;
+            
+            const status = document.getElementById('boschImageStatus');
+            const statusText = document.getElementById('boschImageStatusText');
+            status.className = 'simple-status connected';
+            statusText.textContent = '✓ O\'lchov tugadi!';
+        }
+
+        function undoLastPoint() {
+            if (points.length === 0) return;
+            
+            points.pop();
+            if (measurements.length > 0) {
+                measurements.pop();
+            }
+            
+            updateMeasurementList();
+            drawImageOnCanvas();
+            updateUnified3D();
+            
+            if (points.length === 0) {
+                document.getElementById('btnUndo').disabled = true;
+            }
+        }
+
+        function resetAll() {
+            points = [];
+            measurements = [];
+            uploadedImage = null;
+            roomWidth = 0;
+            roomHeight = 0;
+            roomDepth = 0;
+            
+            document.getElementById('measurementList').innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">O\'lchovlar ko\'rsatiladi</div>';
+            document.getElementById('uploadArea').style.display = 'block';
+            document.getElementById('canvasInstructions').style.display = 'block';
+            unifiedCanvas.classList.remove('active');
+            document.getElementById('btnUndo').disabled = true;
+            document.getElementById('btnStartMeasure').disabled = true;
+            document.getElementById('btnFinishMeasure').disabled = true;
+            
+            const ctx = unifiedCtx;
+            ctx.clearRect(0, 0, unifiedCanvas.width, unifiedCanvas.height);
+            
+            if (unifiedRoom) {
+                unifiedScene.remove(unifiedRoom);
+                unifiedRoom = null;
+            }
+        }
+
+        function saveToBazisImage() {
+            if (measurements.length === 0) {
+                alert('Iltimos, avval o\'lchovlarni bajaring!');
+                return;
+            }
+            
+            const summary = measurements.map(m => `${m.from}-${m.to}: ${m.distance}mm`).join('\n');
+            alert(`✓ Bazis ga saqlandi!\n\nO'lchamlar:\n${summary}\n\nXona: ${roomWidth}m × ${roomHeight}m × ${roomDepth}m\n\nBazis avtomatik ochiladi...`);
+            
+            closeModal('unifiedMeasureModal');
+        }
+
+        // ============================================
+        // SIMPLIFIED REAL-TIME ZAMER SYSTEM
+        // ============================================
+
+        let simpleScene, simpleCamera, simpleRenderer, simpleRoom, simpleControls;
+        let isMeasuring = false;
+        let measureInterval;
+
+        function openSimpleZamer() {
+            closeModal('actionModal');
+            document.getElementById('simpleZamerModal').classList.add('active');
+            initSimple3D();
+            initSimple2D();
+        }
+
+        // Initialize 3D with OrbitControls (360° view)
+        function initSimple3D() {
+            const container = document.getElementById('simpleCanvas3D');
+            container.innerHTML = '';
+            
+            // Scene
+            simpleScene = new THREE.Scene();
+            simpleScene.background = new THREE.Color(0xf5f7fa);
+            
+            // Camera
+            simpleCamera = new THREE.PerspectiveCamera(75, container.clientWidth / 400, 0.1, 1000);
+            simpleCamera.position.set(5, 4, 5);
+            
+            // Renderer
+            simpleRenderer = new THREE.WebGLRenderer({ antialias: true });
+            simpleRenderer.setSize(container.clientWidth, 400);
+            simpleRenderer.shadowMap.enabled = true;
+            container.appendChild(simpleRenderer.domElement);
+            
+            // OrbitControls for 360° rotation
+            simpleControls = new THREE.OrbitControls(simpleCamera, simpleRenderer.domElement);
+            simpleControls.enableDamping = true;
+            simpleControls.dampingFactor = 0.05;
+            simpleControls.minDistance = 2;
+            simpleControls.maxDistance = 20;
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            simpleScene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            simpleScene.add(directionalLight);
+            
+            // Grid
+            const gridHelper = new THREE.GridHelper(20, 20, 0xcccccc, 0xe0e0e0);
+            simpleScene.add(gridHelper);
+            
+            animateSimple3D();
+        }
+
+        function animateSimple3D() {
+            requestAnimationFrame(animateSimple3D);
+            if (simpleControls) simpleControls.update();
+            if (simpleRenderer && simpleScene && simpleCamera) {
+                simpleRenderer.render(simpleScene, simpleCamera);
+            }
+        }
+
+        // Initialize 2D Canvas
+        function initSimple2D() {
+            const canvas = document.getElementById('simpleCanvas2D');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = canvas.parentElement.clientHeight - 80;
+            drawSimple2D();
+        }
+
+        // Draw 2D room
+        function drawSimple2D() {
+            const canvas = document.getElementById('simpleCanvas2D');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Background
+            ctx.fillStyle = '#f5f7fa';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Grid
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+            
+            const length = parseFloat(document.getElementById('simpleLength').value) || 0;
+            const width = parseFloat(document.getElementById('simpleWidth').value) || 0;
+            
+            if (length === 0 || width === 0) {
+                ctx.fillStyle = '#999';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('O\'lchamlarni kiriting', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            const padding = 60;
+            const scale = Math.min(
+                (canvas.width - padding * 2) / length,
+                (canvas.height - padding * 2) / width
+            );
+            
+            const rectWidth = length * scale;
+            const rectHeight = width * scale;
+            const x = (canvas.width - rectWidth) / 2;
+            const y = (canvas.height - rectHeight) / 2;
+            
+            // Room
+            ctx.fillStyle = '#e3f2fd';
+            ctx.strokeStyle = '#1976d2';
+            ctx.lineWidth = 4;
+            ctx.fillRect(x, y, rectWidth, rectHeight);
+            ctx.strokeRect(x, y, rectWidth, rectHeight);
+            
+            // Dimensions
+            ctx.fillStyle = '#1976d2';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(length + ' mm', x + rectWidth / 2, y - 15);
+            
+            ctx.save();
+            ctx.translate(x + rectWidth + 30, y + rectHeight / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillText(width + ' mm', 0, 0);
+            ctx.restore();
+            
+            // Corner markers
+            ctx.fillStyle = '#1976d2';
+            [[x, y], [x + rectWidth, y], [x, y + rectHeight], [x + rectWidth, y + rectHeight]].forEach(([cx, cy]) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // Update 3D room
+        function updateSimple3D() {
+            if (simpleRoom) {
+                simpleScene.remove(simpleRoom);
+            }
+            
+            const length = parseFloat(document.getElementById('simpleLength').value) || 4000;
+            const width = parseFloat(document.getElementById('simpleWidth').value) || 3000;
+            const height = parseFloat(document.getElementById('simpleHeight').value) || 2700;
+            
+            const l = length / 1000;
+            const w = width / 1000;
+            const h = height / 1000;
+            
+            simpleRoom = new THREE.Group();
+            
+            // Floor
+            const floorGeometry = new THREE.PlaneGeometry(l, w);
+            const floorMaterial = new THREE.MeshLambertMaterial({ color: 0xe8d5b7 });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            simpleRoom.add(floor);
+            
+            // Walls (transparent)
+            const wallMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x87ceeb, 
+                transparent: true, 
+                opacity: 0.3 
+            });
+            
+            // Back wall
+            const backWall = new THREE.Mesh(new THREE.PlaneGeometry(l, h), wallMaterial);
+            backWall.position.set(0, h/2, -w/2);
+            simpleRoom.add(backWall);
+            
+            // Left wall
+            const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMaterial);
+            leftWall.position.set(-l/2, h/2, 0);
+            leftWall.rotation.y = Math.PI / 2;
+            simpleRoom.add(leftWall);
+            
+            // Right wall
+            const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMaterial);
+            rightWall.position.set(l/2, h/2, 0);
+            rightWall.rotation.y = -Math.PI / 2;
+            simpleRoom.add(rightWall);
+            
+            // Edges
+            const edgesGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(l, h, w));
+            const edgesMaterial = new THREE.LineBasicMaterial({ color: 0x1976d2, linewidth: 3 });
+            const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial);
+            edges.position.y = h/2;
+            simpleRoom.add(edges);
+            
+            simpleScene.add(simpleRoom);
+            
+            // Adjust camera
+            const maxDim = Math.max(l, w, h);
+            simpleCamera.position.set(maxDim * 1.8, maxDim * 1.5, maxDim * 1.8);
+            simpleCamera.lookAt(0, h/2, 0);
+            simpleControls.update();
+        }
+
+        // Update all views
+        function updateAllViews() {
+            const length = parseFloat(document.getElementById('simpleLength').value) || 0;
+            const width = parseFloat(document.getElementById('simpleWidth').value) || 0;
+            const height = parseFloat(document.getElementById('simpleHeight').value) || 0;
+            
+            // Calculate area
+            const area = (length * width) / 1000000;
+            const areaDisplay = document.getElementById('simpleArea');
+            const areaValue = document.getElementById('simpleAreaValue');
+            
+            if (area > 0) {
+                areaValue.textContent = area.toFixed(2) + ' m²';
+                areaDisplay.style.display = 'block';
+            } else {
+                areaDisplay.style.display = 'none';
+            }
+            
+            // Update 2D and 3D
+            drawSimple2D();
+            updateSimple3D();
+        }
+
+        // Connect Bosch
+        async function connectBosch() {
+            const btn = document.getElementById('btnConnect');
+            const status = document.getElementById('simpleStatus');
+            const statusText = document.getElementById('statusText');
+            
+            btn.disabled = true;
+            status.style.display = 'block';
+            status.className = 'simple-status searching';
+            statusText.textContent = 'Bosch qidirilmoqda...';
+            
+            await sleep(2000);
+            
+            status.className = 'simple-status connected';
+            statusText.textContent = '✓ Bosch ulandi!';
+            
+            await sleep(1500);
+            
+            document.getElementById('btnMeasure').disabled = false;
+            btn.textContent = '✓ Ulangan';
+        }
+
+        // Start measuring
+        function startMeasuring() {
+            if (isMeasuring) {
+                // Stop measuring
+                isMeasuring = false;
+                clearInterval(measureInterval);
+                document.getElementById('btnMeasure').textContent = '📏 O\'lchovni boshlash';
+                document.getElementById('btnMeasure').style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                setInputsDisabled(false);
+                return;
+            }
+            
+            isMeasuring = true;
+            document.getElementById('btnMeasure').textContent = '⏹ To\'xtatish';
+            document.getElementById('btnMeasure').style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)';
+            setInputsDisabled(true);
+            
+            const status = document.getElementById('simpleStatus');
+            const statusText = document.getElementById('statusText');
+            status.className = 'simple-status measuring';
+            statusText.textContent = '📏 O\'lchov olinmoqda...';
+            
+            // Simulate live measurements
+            measureInterval = setInterval(() => {
+                const length = Math.floor(Math.random() * 500) + 3500;
+                const width = Math.floor(Math.random() * 500) + 2500;
+                const height = Math.floor(Math.random() * 200) + 2600;
+                
+                document.getElementById('simpleLength').value = length;
+                document.getElementById('simpleWidth').value = width;
+                document.getElementById('simpleHeight').value = height;
+                
+                updateAllViews();
+            }, 2000);
+        }
+
+        function setInputsDisabled(disabled) {
+            document.getElementById('simpleLength').disabled = disabled;
+            document.getElementById('simpleWidth').disabled = disabled;
+            document.getElementById('simpleHeight').disabled = disabled;
+        }
+
+        // Focus 3D view
+        function focus3DView() {
+            document.getElementById('simpleCanvas3D').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Save to Bazis
+        function saveToBazis() {
+            const length = document.getElementById('simpleLength').value;
+            const width = document.getElementById('simpleWidth').value;
+            const height = document.getElementById('simpleHeight').value;
+            
+            if (!length || !width || !height) {
+                alert('Iltimos, barcha o\'lchamlarni kiriting!');
+                return;
+            }
+            
+            // Simulate saving to Bazis
+            alert(`✓ Bazis ga saqlandi!\n\nO'lchamlar:\n${length} × ${width} × ${height} mm\n\nBazis avtomatik ochiladi...`);
+            
+            // In real implementation:
+            // window.open('bazis://import?l=' + length + '&w=' + width + '&h=' + height);
+            
+            closeModal('simpleZamerModal');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Close modal handler
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (measureInterval) {
+                clearInterval(measureInterval);
+                isMeasuring = false;
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                        if (measureInterval) {
+                            clearInterval(measureInterval);
+                            isMeasuring = false;
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
